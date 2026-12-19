@@ -8,8 +8,8 @@
 - 上游许可：[AGPL-3.0](https://github.com/wy51ai/weduboard/blob/main/LICENSE) +
   [商业双许可](https://github.com/wy51ai/weduboard/blob/main/COMMERCIAL-LICENSE.md)
 
-**本仓库不包含上游任何业务源码。** Dockerfile 在构建阶段从上游拉取 `v0.2.8` 的源码，
-构建产物中包含的 JS/CSS 与上游自行构建的结果一致。
+**本仓库不包含上游任何业务源码。** 上游源码由 `prepare.sh` 在宿主机拉到 `./src/`（不入库），
+Dockerfile 只消费本地这份源码。
 
 ## 改动清单
 
@@ -17,7 +17,8 @@
 
 | 文件 | 说明 |
 |---|---|
-| `Dockerfile` | 三阶段构建：`alpine/git` 拉上游源码 → `node:24-alpine` 安装依赖并 `npm run build` → `node:24-alpine` 运行阶段只保留 server 生产依赖与 `server/dist`、`web/dist` |
+| `Dockerfile` | 两阶段构建：`node:24-alpine` 安装依赖并 `npm run build` → 运行阶段只保留 server 生产依赖与 `server/dist`、`web/dist` |
+| `prepare.sh` | 在**宿主机**拉取上游源码到 `./src/`（构建容器 DNS 解析不到 github.com，见下） |
 | `docker-compose.yml` | 容器编排：端口 `8788:8787`、数据卷 `./data:/app/data`、`HOST=0.0.0.0`、体验码与模型环境变量入口 |
 | `.dockerignore` | 排除 `node_modules`、`data`、`.env`、`dist`、`.git` 等，缩小构建上下文，避免把密钥与数据库打进镜像 |
 | `.env.example` | 环境变量模板（体验码等），复制为 `.env` 使用；含随机码生成命令 |
@@ -28,8 +29,10 @@
 
 ## 关键技术决策
 
-- **构建时拉取上游源码**，而不是把源码打包进本仓库：仓库体积小、版本一目了然、
-  升级只需改一个构建参数，且不会让上游代码的再分发授权变得含糊。
+- **拉源码放宿主机，而不是在镜像构建阶段联网**：不少 NAS 的构建容器 DNS 解析不到
+  `github.com` / `codeload.github.com`，`npm ci` 也会随机 `EAI_AGAIN`。
+  `prepare.sh` 在宿主机把上游拉到 `./src/`，构建只消费本地源码；compose 里给 build 配
+  `network: host`，让 npm 走宿主机 DNS。
 - **基础镜像 `node:24-alpine`**：项目要求 Node ≥ 22.13，用内置 `node:sqlite`，
   没有任何原生编译依赖，Alpine 上直接跑。
 - **单端口托管**：后端 Fastify 直接托管构建好的前端静态文件，前端与 `/api` 同源，
@@ -44,8 +47,7 @@
 上游仍在活跃更新。同步方式：
 
 ```bash
-# 改 docker-compose.yml 里的构建参数
-WEDUBOARD_VERSION: "v0.2.8"   # → v0.2.9 等
+./prepare.sh v0.2.9                 # 拉指定上游版本到 ./src/
 docker compose build --no-cache && docker compose up -d
 ```
 

@@ -2,10 +2,9 @@ services:
   weduboard:
     build:
       context: .
-      args:
-        # 上游源码版本（分支或 tag）
-        WEDUBOARD_VERSION: "v0.2.8"
-        WEDUBOARD_REPO: "https://github.com/wy51ai/weduboard.git"
+      # 构建容器 DNS 解析不到 registry.npmjs.org 时会 EAI_AGAIN，
+      # 用 host 网络让 npm 走宿主机 DNS。
+      network: host
     image: weduboard:0.2.8
     container_name: weduboard
     restart: unless-stopped
@@ -22,7 +21,7 @@ services:
       # 模型也可走前端「设置 → 模型路由中心」配置（服务端加密存储）。
       # 或者直接用环境变量直连（推荐 OpenAI 兼容接口）：
       # WEDUBOARD_AI_BASE_URL: "https://api.deepseek.com/v1"
-      # WEDUBOARD_AI_API_KEY: "sk-..."
+      # WEDUBOARD_AI_API_KEY: "***"
       # WEDUBOARD_AI_MODEL: "deepseek-chat"
     volumes:
       - ./data:/app/data

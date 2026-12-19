@@ -9,3 +9,6 @@ dist
 .env
 .env.*
 !.env.example
+
+# 注意：src/（上游源码副本）必须留在构建上下文里，Dockerfile 会 COPY 它。
+# src/ 只在 .gitignore 中排除，不入库。

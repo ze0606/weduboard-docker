@@ -7,13 +7,16 @@
 
 ```
 weduboard-docker/
-├── Dockerfile           # 多阶段构建：拉上游源码 → 构建 → 运行
-├── docker-compose.yml   # 容器编排
+├── Dockerfile           # 多阶段构建：npm ci + build → 精简运行镜像
+├── prepare.sh           # 在宿主机把上游源码拉到 ./src/（构建容器 DNS 不通）
+├── docker-compose.yml   # 容器编排（构建用 host 网络）
 ├── .dockerignore        # 构建上下文排除项
 ├── .env.example         # 环境变量模板（复制为 .env）
+├── .gitignore
 ├── README.md            # 仓库说明
 ├── DOCKER-CHANGES.md    # 相对上游改动了什么
-└── DEPLOY.md            # 本文件
+├── DEPLOY.md            # 本文件
+└── src/                 # 上游源码副本（prepare.sh 生成，不入库）
 ```
 
 运行后生成：
@@ -26,13 +29,25 @@ data/                   # 数据卷（SQLite 数据库 + API Key 主密钥）
 ## 常用命令
 
 ```bash
-docker compose up -d                 # 启动
+docker compose up -d                 # 启动（首次会自动构建）
 docker compose logs -f weduboard     # 跟踪日志
 docker compose ps                    # 查看状态与健康检查
 docker compose restart weduboard     # 重启
 docker compose down                  # 停止并移除容器
 docker compose build --no-cache      # 换上游版本后重新构建
 ```
+
+### 首次部署
+
+```bash
+./prepare.sh          # 拉上游 v0.2.8 到 ./src/（宿主机执行，只需一次）
+cp .env.example .env  # 填体验码
+docker compose up -d
+```
+
+`prepare.sh` 必须在**宿主机**跑：不少 NAS 的构建容器 DNS 解析不到 github.com /
+codeload.github.com，`npm ci` 也会随机 `EAI_AGAIN`。把拉源码放到宿主机最稳。
+compose 里已给 build 配置 `network: host`，让 npm 走宿主机 DNS。
 
 ## 访问地址
 

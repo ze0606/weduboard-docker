@@ -37,12 +37,15 @@ docker compose up -d
 
 | 文件 | 说明 |
 |---|---|
-| `Dockerfile` | 多阶段构建：拉上游源码 → `npm ci` + `npm run build` → 运行阶段只留 server 生产依赖与构建产物 |
+| `Dockerfile` | 多阶段构建：`npm ci` + `npm run build` → 运行阶段只留 server 生产依赖与构建产物 |
+| `prepare.sh` | 在**宿主机**把上游源码拉到 `./src/`（构建容器 DNS 解析不到 github.com，见下） |
 | `docker-compose.yml` | 容器编排：端口 `8788:8787`、数据卷 `./data`、环境变量入口 |
 | `.env.example` | 环境变量模板（体验码等），复制为 `.env` 使用 |
-| `.dockerignore` | 排除 `node_modules` / `data` / `.env`，避免把密钥和数据库打进镜像 |
+| `.dockerignore` | 排除 `node_modules` / `data` / `.env` / `src`，避免把密钥和数据库打进镜像 |
 | `DOCKER-CHANGES.md` | 相对上游改动了什么的完整说明 |
 | `DEPLOY.md` | 部署运维手册（命令、访问地址、模型配置、体验码机制、注意事项） |
+
+`src/` 是上游源码的副本，**不入库**（见 `.gitignore`），由 `./prepare.sh` 生成。
 
 ## 技术要点
 
@@ -59,11 +62,17 @@ cd weduboard-docker
 cp .env.example .env
 # 编辑 .env，填一个随机体验码
 
-docker compose up -d
+./prepare.sh          # 拉上游源码到 ./src/（v0.2.8），只需执行一次
+docker compose up -d --build
 docker compose logs -f weduboard
 ```
 
 健康检查通过后打开 `http://<主机地址>:8788`。
+
+> **为什么需要 `prepare.sh`**：不少 NAS 的 Docker 构建容器 DNS 解析不到
+> `github.com` / `codeload.github.com`，`npm ci` 也会随机 `EAI_AGAIN`。
+> 所以把「拉上游源码」放到宿主机（宿主机 DNS 通常正常），构建阶段只消费本地源码。
+> 如果你的环境容器内网络通畅，也可以把 `Dockerfile` 改回在构建阶段自行 clone。
 
 首次进入前端会提示「尚未配置 AI 模型」，按引导填入 OpenAI 兼容服务商的接口地址、API Key 和模型名即可；
 模型配置由服务端 AES-256-GCM 加密后存入 SQLite，**浏览器永远拿不到明文 Key**。
@@ -82,15 +91,11 @@ docker compose build --no-cache  # 换上游版本后重新构建
 
 ## 换上游版本
 
-改 `docker-compose.yml` 的构建参数：
-
-```yaml
-build:
-  args:
-    WEDUBOARD_VERSION: "v0.2.8"   # 改成 v0.2.9 等
+```bash
+./prepare.sh v0.2.9        # 拉指定版本到 ./src/
+docker compose build --no-cache && docker compose up -d
 ```
 
-然后 `docker compose build --no-cache && docker compose up -d`。
 可用版本见上游 Releases：<https://github.com/wy51ai/weduboard/releases>。
 
 ## 安全须知
