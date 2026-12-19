@@ -1,0 +1,28 @@
+services:
+  weduboard:
+    build:
+      context: .
+      args:
+        # 上游源码版本（分支或 tag）
+        WEDUBOARD_VERSION: "v0.2.8"
+        WEDUBOARD_REPO: "https://github.com/wy51ai/weduboard.git"
+    image: weduboard:0.2.8
+    container_name: weduboard
+    restart: unless-stopped
+    ports:
+      - "8788:8787"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8787"
+      WEDUBOARD_DB_PATH: "/app/data/weduboard.sqlite"
+      WEDUBOARD_WEB_DIST: "/app/web/dist"
+      LOG_LEVEL: "info"
+      # 局域网访问必须开启体验码（逗号分隔多个）。留空 = 不校验，仅适合本机开发。
+      WEDUBOARD_ACCESS_CODES: "${WEDUBOARD_ACCESS_CODES:-}"
+      # 模型也可走前端「设置 → 模型路由中心」配置（服务端加密存储）。
+      # 或者直接用环境变量直连（推荐 OpenAI 兼容接口）：
+      # WEDUBOARD_AI_BASE_URL: "https://api.deepseek.com/v1"
+      # WEDUBOARD_AI_API_KEY: "sk-..."
+      # WEDUBOARD_AI_MODEL: "deepseek-chat"
+    volumes:
+      - ./data:/app/data

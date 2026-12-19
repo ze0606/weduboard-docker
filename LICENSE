@@ -1,0 +1,11 @@
+本仓库的部署编排文件（Dockerfile / docker-compose.yml / .dockerignore / 文档）
+以 **GNU Affero General Public License v3.0** 发布，与上游项目 WeduBoard 保持一致。
+
+上游项目 WeduBoard：https://github.com/wy51ai/weduboard
+上游许可全文：https://github.com/wy51ai/weduboard/blob/main/LICENSE
+上游商业双许可：https://github.com/wy51ai/weduboard/blob/main/COMMERCIAL-LICENSE.md
+
+AGPL-3.0 全文见 https://www.gnu.org/licenses/agpl-3.0.html
+
+本仓库不含上游任何业务源码；镜像在构建阶段从上游拉取指定版本构建。
+使用本仓库的镜像所运行的上游软件，其许可条款以上游仓库为准。

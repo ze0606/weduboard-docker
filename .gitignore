@@ -1,0 +1,21 @@
+# 环境变量与密钥（只提交 .env.example）
+.env
+.env.*
+!.env.example
+
+# 运行期数据：SQLite 数据库 + API Key 主密钥
+data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+weduboard.secret
+weduboard.master.enc
+
+# 依赖与构建产物
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+
+# 日志
+*.log
