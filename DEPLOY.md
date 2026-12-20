@@ -81,7 +81,7 @@ WEDUBOARD_AI_API_KEY: "sk-..."
 WEDUBOARD_AI_MODEL: "deepseek-chat"
 ```
 
-改完执行 `docker compose up -d`（环境变量在容器创建时注入，`restart` 不会重读）。
+改完执行 `docker compose up -d --force-recreate`（环境变量在容器创建时注入，`restart` 不会重读）。
 
 服务端**只读** `WEDUBOARD_*` 与 `PORT` / `HOST` 变量，不会读取 `OPENAI_API_KEY` 等通用环境变量。
 
@@ -128,7 +128,7 @@ AI 接口返回 `MODEL_NOT_CONFIGURED`，且不会外发任何请求。
 
 ```bash
 vi .env                    # 改 WEDUBOARD_ACCESS_CODES，多个用逗号分隔
-docker compose up -d       # 必须 up -d，restart 不会重读环境变量
+docker compose up -d --force-recreate  # 必须重建容器，restart 不会重读环境变量
 ```
 
 ## 反向代理
