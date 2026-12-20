@@ -11,7 +11,7 @@
 > **<https://github.com/wy51ai/weduboard>**，官网 <https://weduboard.com>。
 >
 > 本仓库只提供 Docker 部署所需的编排文件（Dockerfile / docker-compose.yml 等），
-> **业务源码全部来自上游**，在镜像构建阶段自动拉取上游 `v0.2.8` tag。
+> **业务源码全部来自上游**，由 `./prepare.sh` 在宿主机拉取上游 `v0.2.8` tag 到 `./src/`（不入库），再由 Dockerfile 构建镜像。
 >
 > 上游许可：[AGPL-3.0](https://github.com/wy51ai/weduboard/blob/main/LICENSE) +
 > [商业双许可](https://github.com/wy51ai/weduboard/blob/main/COMMERCIAL-LICENSE.md)。
